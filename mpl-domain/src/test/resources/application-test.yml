@@ -1,35 +1,63 @@
 spring:
+  application:
+    name: sb02-mpl-team2-test
+
   batch:
     job:
       enabled: false
+    jdbc:
+      initialize-schema: always
+
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1
+    username: sa
+    password: password
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    defer-datasource-initialization: true
+    show-sql: false
+
   sql:
     init:
       mode: never
 
-  datasource:
-    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
-
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
-    show-sql: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: test
+    password: test
+  mail:
+    username: test
+    password: test
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: test
+            client-secret: test
+            redirect-uri: test
+          kakao:
+            client-id: test
+            client-secret: test
+            redirect-uri: test
 
 mpl:
   admin:
-    username: test-admin
-    password: test-pass
-
-logging:
-  level:
-    org:
-      hibernate:
-        SQL: debug
-        orm.jdbc.bind: trace
-    org.springframework.jdbc.core: DEBUG
-    org.springframework.batch: DEBUG
+    username: admin
+    email: test@test.com
+    password: test
+  reset-password:
+    url: ${RESET_PASSWORD_URL:test}
+  oauth:
+    common-logout-redirect-uri: test
+  storage:
+    type: local
