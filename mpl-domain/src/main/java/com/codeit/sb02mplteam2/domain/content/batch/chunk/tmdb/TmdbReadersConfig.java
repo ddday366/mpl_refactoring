@@ -48,7 +48,7 @@ public class TmdbReadersConfig {
     if (maxPagesParam != null && maxPagesParam > 0) {
       reader.setMaxPages(maxPagesParam);
     } else {
-      reader.setMaxPages(10);
+      reader.setMaxPages(250);
     }
 
     if (rateLimitMsParam != null && rateLimitMsParam > 0) {
@@ -93,7 +93,7 @@ public class TmdbReadersConfig {
     if (maxPagesParam != null && maxPagesParam > 0) {
       reader.setMaxPages(maxPagesParam);
     } else {
-      reader.setMaxPages(10);
+      reader.setMaxPages(250);
     }
 
     if (rateLimitMsParam != null && rateLimitMsParam > 0) {
