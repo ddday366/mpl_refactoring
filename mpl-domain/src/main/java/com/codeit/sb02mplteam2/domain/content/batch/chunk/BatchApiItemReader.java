@@ -13,6 +13,7 @@ import java.util.List;
 
 @Slf4j
 public class BatchApiItemReader<T> implements ItemStreamReader<T> {
+// 실제 Reader 동작 수행
 
   @FunctionalInterface
   public interface PageFetcher<T> {
@@ -53,6 +54,10 @@ public class BatchApiItemReader<T> implements ItemStreamReader<T> {
   // 호출
   @Override
   public void open(ExecutionContext context) {
+
+    this.finished = false;
+    this.buffer.clear();
+
     // 워터마크 조회
     BatchWatermark wm = watermarkRepository.findById(taskKey).orElse(null);
 
@@ -66,9 +71,6 @@ public class BatchApiItemReader<T> implements ItemStreamReader<T> {
           taskKey, wm.getLastProcessedDate(), targetDate);
     }
 
-    this.page = 1;
-    this.finished = false;
-    this.buffer.clear();
   }
 
   @Override
@@ -103,11 +105,13 @@ public class BatchApiItemReader<T> implements ItemStreamReader<T> {
     }
 
     return buffer.pollFirst();
+    // 맨 앞 데이터를 꺼내서 반환하고, 동시에 그 데이터를 버퍼에서 삭제함
+    // DTO 반환을 Proccesor -> Writer 로 넘겨서 DB에 저장
   }
 
-  // 체크포인트
   @Override
   public void update(ExecutionContext context) {
+
     if (context != null) {
       int toSave;
       if (buffer.isEmpty()) {
@@ -115,8 +119,11 @@ public class BatchApiItemReader<T> implements ItemStreamReader<T> {
       } else {
         toSave = page - 1;
       }
-      context.putInt(taskKey, toSave);
-      log.debug("[reader:{}] 체크포인트 저장 page={}", taskKey, toSave);
+      context.putInt(taskKey + ".page", toSave);
+      context.putString(taskKey + ".targetDate", targetDate.toString());
+
+      log.debug("[reader:{}] 페이지 저장 page={}", taskKey, toSave);
+      log.debug("[reader:{}] 수집날짜 저장 targetDate={}", taskKey, targetDate);
     }
   }
 

@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 @Configuration
 public class TmdbReadersConfig {
-
+// Reader 객체 생성 및 설정
   @Bean
   @StepScope
   public BatchApiItemReader<TmdbMovieDto> tmdbMovieReader(
