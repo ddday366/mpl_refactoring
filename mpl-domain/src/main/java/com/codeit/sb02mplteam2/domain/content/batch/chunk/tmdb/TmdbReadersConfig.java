@@ -86,7 +86,7 @@ public class TmdbReadersConfig {
           log.info("[TMDB] TV API 호출 page={}, date={}", page, targetDate);
           return tmdbService.getTmdbTvs(ContentCategory.TV, page, targetDate);
         },
-        "tmdb.tv.page",
+        "tmdb.tv",
         watermarkRepository
     );
 

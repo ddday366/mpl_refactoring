@@ -4,6 +4,8 @@ import com.codeit.sb02mplteam2.domain.content.entity.BatchWatermark;
 import com.codeit.sb02mplteam2.domain.content.repository.BatchWatermarkRepository;
 import java.time.LocalDate;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.repository.persistence.StepExecution;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.batch.item.ItemStreamReader;
 
@@ -111,7 +113,6 @@ public class BatchApiItemReader<T> implements ItemStreamReader<T> {
 
   @Override
   public void update(ExecutionContext context) {
-
     if (context != null) {
       int toSave;
       if (buffer.isEmpty()) {
@@ -127,17 +128,19 @@ public class BatchApiItemReader<T> implements ItemStreamReader<T> {
     }
   }
 
-  // 스텝 끝
   @Override
   public void close() {
     buffer.clear();
     finished = false;
+  }
 
-    // 스텝 끝나면 워터마크 갱신
-    watermarkRepository.findById(taskKey).ifPresent(wm -> {
-      wm.updateLastProcessedDate(targetDate);
-      watermarkRepository.save(wm);
-      log.info("[reader:{}] 워터마크 갱신 완료 → lastProcessedDate={}", taskKey, targetDate);
-    });
+  public void updateLastCollectionDate(StepExecution stepExecution) {
+    if (stepExecution.getStatus() == BatchStatus.COMPLETED) {
+      // 조회 -> 수정 -> 저장
+      watermarkRepository.findById(taskKey).ifPresent(wm -> {
+        wm.updateLastProcessedDate(targetDate);
+        watermarkRepository.save(wm);
+      });
+    }
   }
 }
