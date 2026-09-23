@@ -53,26 +53,34 @@ public class BatchApiItemReader<T> implements ItemStreamReader<T> {
     if (rateLimitMs >= 0) this.rateLimitMs = rateLimitMs;
   }
 
-  // 호출
   @Override
   public void open(ExecutionContext context) {
-
+    // 날짜 결정 및 복원
     this.finished = false;
     this.buffer.clear();
 
-    // 워터마크 조회
-    BatchWatermark wm = watermarkRepository.findById(taskKey).orElse(null);
+    if (context.containsKey(taskKey + ".page")) {
+      page = context.getInt(taskKey + ".page");
+      targetDate = LocalDate.parse(
+          context.getString(taskKey + ".targetDate")
+      );
 
-    if (wm == null) {
-      targetDate = LocalDate.now().minusDays(2);
-      watermarkRepository.save(new BatchWatermark(taskKey, targetDate));
-      log.info("[reader:{}] 워터마크 없음 → targetDate={}", taskKey, targetDate);
+      log.info("[reader:{}] 체크포인트 복원 -> page={}, targetDate={}", taskKey, page, targetDate);
+
     } else {
-      targetDate = wm.getLastProcessedDate().plusDays(1);
-      log.info("[reader:{}] 워터마크 존재 → lastDate={}, targetDate={}",
-          taskKey, wm.getLastProcessedDate(), targetDate);
-    }
+      page = 1;
 
+      BatchWatermark wm = watermarkRepository.findById(taskKey).orElse(null);
+
+      if (wm == null) {
+        targetDate = LocalDate.now().minusDays(2);
+      } else {
+        targetDate = wm.getLastProcessedDate().plusDays(1);
+      }
+
+      log.info("[reader:{}] 신규 실행 -> page={}, targetDate={}",
+          taskKey, page, targetDate);
+    }
   }
 
   @Override
