@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
+import com.codeit.sb02mplteam2.domain.content.dto.content.ContentRow;
 import com.codeit.sb02mplteam2.domain.content.dto.tmdb.TmdbMovieDto;
 import com.codeit.sb02mplteam2.domain.content.repository.BatchWatermarkRepository;
 import com.codeit.sb02mplteam2.domain.content.repository.ContentRepository;
@@ -21,6 +22,7 @@ import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.item.ExecutionContext;
+import org.springframework.batch.item.ItemWriter;
 import org.springframework.batch.test.JobLauncherTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +56,9 @@ public class TmdbBatchRestartTest {
   // 특정 페이지에서 강제 장애 발생
   @MockitoBean
   private TmdbService tmdbService;
+
+  @MockitoBean(name = "tmdbContentWriter")
+  private ItemWriter<ContentRow> contentWriter;
 
   @Test
   void batchRestart() throws Exception {
