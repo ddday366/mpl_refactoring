@@ -22,6 +22,9 @@ dependencies {
 
     // 웹소켓 보안 설정을 위한 의존성 추가
     implementation 'org.springframework.security:spring-security-messaging'
+
+    // 테스트 실행용
+    testRuntimeOnly 'org.postgresql:postgresql'
 }
 
 tasks.named('test') {
