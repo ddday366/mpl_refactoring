@@ -61,6 +61,7 @@ public class TmdbMovieToContentRowProcessor implements ItemProcessor<TmdbMovieDt
         imageUrl,
         runtime,
         releaseDate,
+        movieDto.popularity(),
         now,
         now
     );

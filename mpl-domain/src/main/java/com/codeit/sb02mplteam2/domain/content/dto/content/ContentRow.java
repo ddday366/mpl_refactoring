@@ -12,6 +12,7 @@ public record ContentRow(
     String imageUrl,
     Integer runtime,
     LocalDate releaseDate,
+    Double popularity,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {}

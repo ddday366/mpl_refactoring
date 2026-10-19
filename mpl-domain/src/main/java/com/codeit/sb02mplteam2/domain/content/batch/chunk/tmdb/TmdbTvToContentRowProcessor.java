@@ -48,6 +48,7 @@ public class TmdbTvToContentRowProcessor implements ItemProcessor<TmdbTvDto, Con
         imageUrl,
         null,
         releaseDate,
+        tvDto.popularity(),
         now,
         now
     );
