@@ -118,12 +118,25 @@ left join LiveWatchRoom lwr on lwr.content.id = c.id
 left join Review r on r.content.id = c.id
 where (CAST(:category AS string) is null or c.category = :category)
   and (
-    CAST(:cursorDate AS string) is null 
-    or c.releaseDate < CAST(:cursorDate AS date)
-    or (c.releaseDate = CAST(:cursorDate AS date) and c.id < :cursorId)
+    (
+      CAST(:cursorDate AS date) is not null
+      and (
+        c.releaseDate < CAST(:cursorDate AS date)
+        or (c.releaseDate = CAST(:cursorDate AS date) and c.id < :cursorId)
+        or c.releaseDate is null
+      )
+    )
+    or (
+      CAST(:cursorDate AS date) is null
+      and c.releaseDate is null
+      and c.id < :cursorId
+    )
   )
 group by c.id, c.title, c.description, c.category, c.imageUrl, lwr.id, c.runtime, c.releaseDate
-order by c.releaseDate desc, c.id desc
+order by
+  case when c.releaseDate is null then 1 else 0 end asc,
+  c.releaseDate desc,
+  c.id desc
 """)
   List<ContentResponseDto> scrollContents(
       @Param("category") ContentCategory category,
@@ -151,7 +164,10 @@ left join LiveWatchRoom lwr on lwr.content.id = c.id
 left join Review r on r.content.id = c.id
 where (CAST(:category AS string) is null or c.category = :category)
 group by c.id, c.title, c.description, c.category, c.imageUrl, lwr.id, c.runtime, c.releaseDate
-order by c.releaseDate desc, c.id desc
+order by
+  case when c.releaseDate is null then 1 else 0 end asc,
+  c.releaseDate desc,
+  c.id desc
 """)
   List<ContentResponseDto> scrollContentsWithoutCursor(
       @Param("category") ContentCategory category,

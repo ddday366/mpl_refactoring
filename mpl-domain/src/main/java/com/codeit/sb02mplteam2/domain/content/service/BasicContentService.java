@@ -14,9 +14,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -63,19 +65,24 @@ public class BasicContentService implements ContentService{
   public ScrollResponseDto<ContentResponseDto> scroll(
       ContentCategory category,
       LocalDate cursorDate,
+      Long cursorId,
       int size
   ) {
-    Pageable pageable = PageRequest.of(
-        0,
-        size + 1,
-        Sort.by(Sort.Direction.DESC, "releaseDate").and(Sort.by(Sort.Direction.DESC, "id"))
-    );
+    if (cursorDate != null && cursorId == null) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST,
+          "cursorDate가 있으면 cursorId도 함께 전달해야 합니다."
+      );
+    }
+
+    Pageable pageable = PageRequest.of(0, size + 1);
 
     List<ContentResponseDto> rows;
-    if (cursorDate == null) {
+
+    if (cursorDate == null && cursorId == null) {
       rows = contentRepository.scrollContentsWithoutCursor(category, pageable);
     } else {
-      rows = contentRepository.scrollContents(category, cursorDate, Long.MAX_VALUE, pageable);
+      rows = contentRepository.scrollContents(category, cursorDate, cursorId, pageable);
     }
 
     var replaced = rows.stream()

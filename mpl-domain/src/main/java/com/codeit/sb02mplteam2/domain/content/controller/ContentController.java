@@ -32,9 +32,10 @@ public class ContentController {
   public ResponseEntity<ScrollResponseDto<ContentResponseDto>> scroll(
       @RequestParam(value = "category", required = false) ContentCategory category,
       @RequestParam(value = "cursorDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate cursorDate,
-      @RequestParam(value = "size", defaultValue = "20") int size
+      @RequestParam(value = "cursorId", required = false) @Min(1) Long cursorId,
+      @RequestParam(value = "size", defaultValue = "20") @Min(1) int size
   ) {
-    return ResponseEntity.ok(contentService.scroll(category, cursorDate, size));
+    return ResponseEntity.ok(contentService.scroll(category, cursorDate, cursorId, size));
   }
 
   @GetMapping("/{id}")

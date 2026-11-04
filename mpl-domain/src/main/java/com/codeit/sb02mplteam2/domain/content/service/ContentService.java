@@ -12,5 +12,5 @@ public interface ContentService {
   List<ContentResponseDto> findAll(Pageable pageable);
   List<ContentResponseDto> findByCategory(ContentCategory category, Pageable pageable);
   void delete(Long id);
-  ScrollResponseDto<ContentResponseDto> scroll(ContentCategory category, LocalDate cursorDate, int size);
+  ScrollResponseDto<ContentResponseDto> scroll(ContentCategory category, LocalDate cursorDate, Long cursorId, int size);
 }
