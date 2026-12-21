@@ -18,7 +18,10 @@ public record ContentResponseDto(
     Long roomId,
     LocalDate releaseDate
 ) {
-  @JsonProperty("runtime_in_seconds")
+  @JsonProperty(
+      value = "runtime_in_seconds",
+      access = JsonProperty.Access.READ_ONLY
+  )
   public int getRuntimeInSeconds() {
     if (runtime == null) {
       return 0;

@@ -14,11 +14,13 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Profile;
 
 @Slf4j
 @RequiredArgsConstructor
 @Component
 @Order(2)
+@Profile("!test")
 public class Initializer implements ApplicationRunner {
 
   private final ContentRepository contentRepository;
